@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Multiple File Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+        }
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        #fileList {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 5px;
+            display: none;
+        }
+        .file-item {
+            padding: 5px;
+            margin: 2px 0;
+            background: white;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Multiple File Upload</h1>
+    
+    <form id="testForm">
+        <div class="form-group">
+            <label for="company">Company Name (Optional)</label>
+            <input type="text" id="company" name="company_name" placeholder="Enter company name (optional)">
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="your@email.com">
+        </div>
+        
+        <div class="form-group">
+            <label for="files">Select Multiple Files</label>
+            <input type="file" id="files" name="files" accept="video/*,image/*" multiple>
+            <div id="fileList"></div>
+        </div>
+        
+        <button type="submit">🚀 Test Upload</button>
+    </form>
+    
+    <div id="results" style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; display: none;">
+        <h3>Upload Results:</h3>
+        <div id="resultContent"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('files');
+        const fileList = document.getElementById('fileList');
+        
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                fileList.style.display = 'block';
+                fileList.innerHTML = `
+                    <h4>Selected Files (${files.length}):</h4>
+                    ${files.map(file => `
+                        <div class="file-item">
+                            <strong>${file.name}</strong> (${(file.size / 1024 / 1024).toFixed(1)} MB)
+                        </div>
+                    `).join('')}
+                    <p><strong>Total Size:</strong> ${(files.reduce((sum, file) => sum + file.size, 0) / 1024 / 1024).toFixed(1)} MB</p>
+                `;
+            } else {
+                fileList.style.display = 'none';
+            }
+        });
+        
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const files = fileInput.files;
+            if (!files || files.length === 0) {
+                alert('Please select at least one file');
+                return;
+            }
+            
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            
+            const companyName = document.getElementById('company').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            if (companyName) formData.append('company_name', companyName);
+            if (email) formData.append('email', email);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('results').style.display = 'block';
+                    document.getElementById('resultContent').innerHTML = `
+                        <p><strong>Success!</strong> ${result.message}</p>
+                        <p><strong>Job ID:</strong> ${result.job_id}</p>
+                    `;
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('resultContent').innerHTML = `
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

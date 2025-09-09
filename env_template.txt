@@ -1,0 +1,17 @@
+# Copy this file to .env and replace the placeholder values with your actual API keys
+
+# OpenAI API Configuration
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Google Cloud Configuration
+YOUTUBE_CLIENT_SECRETS_FILE=client_secrets.json
+
+# Application Settings
+DEFAULT_VIDEO_PRIVACY=unlisted
+DEFAULT_AUDIO_FORMAT=wav
+DEFAULT_AUDIO_SAMPLE_RATE=16000
+DEFAULT_AUDIO_CHANNELS=1
+
+# Logging Configuration
+LOG_LEVEL=INFO
+LOG_FILE=feedback_automation.log 
